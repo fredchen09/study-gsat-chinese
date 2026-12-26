@@ -43,6 +43,41 @@ dialog.wide{width:min(93%,800px)}dialog a{color:var(--jade);text-decoration:unde
 .eyeline{color:var(--jade);font-weight:650;font-size:15px;line-height:1.7;margin-top:18px}
 .dialogbody .opt{margin:9px 0;width:100%;text-align:left}.dialogbody .reading{margin:10px 0 16px}.dialogbody .btn{white-space:normal}
 @media(max-width:740px){.formgrid{grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}.sheetpick,.statsv2>div{padding:11px 3px}.sheetpick b,.statsv2 b{font-size:18px}.sheetpick small{font-size:13px}.statsv2{gap:5px}.statsv2>div{font-size:12px}.drrow .btn{padding:5px 10px;font-size:14px}.drrow small{font-size:12px}.drrow b{font-size:15px}}
+/* Sign-in and account-specific result management */
+body[data-auth="locked"] #top{display:none}
+.login-shell{min-height:100vh;min-height:100svh;display:grid;place-items:center;padding:32px 18px;background:radial-gradient(ellipse at 12% 15%,#e2eee7 0,transparent 52%),var(--bg)}
+.login-layout{width:min(100%,960px);display:grid;grid-template-columns:minmax(0,1.08fr) minmax(320px,.92fr);border:1px solid var(--line);border-radius:24px;background:var(--paper);overflow:hidden;box-shadow:0 18px 56px #153d2c12}
+.login-intro{padding:34px;display:flex;flex-direction:column;gap:20px;background:#ecf4ee;color:#173e36}
+.login-intro .brand{color:#105e51;font-size:27px}
+.login-intro h1{font-size:clamp(28px,3.2vw,42px);line-height:1.4;letter-spacing:1px}
+.login-art.hero{min-height:235px;height:auto;flex:1;background-size:cover;background-position:70% 58%;padding:0;border-radius:15px}
+.login-art.hero:before{display:none}
+.login-card{padding:42px 36px;align-self:center;min-width:0}
+.login-card h2{font:700 30px/1.4 var(--serif);letter-spacing:.5px}
+.login-card .muted{margin:8px 0 25px}
+.login-form{display:grid;gap:14px}
+.login-form label{display:block;font-weight:650;font-size:15px;margin-bottom:6px}
+.login-form select,.login-form input,.admin-toolbar select{width:100%;border:1px solid var(--line);border-radius:10px;background:var(--paper);color:var(--ink);padding:12px 13px;min-height:49px}
+.login-form input::placeholder{color:var(--muted)}
+.login-form .primary{width:100%;margin-top:5px;min-height:50px;font-size:17px}
+.login-hint{font-size:13px;color:var(--muted);line-height:1.7}
+.login-error{min-height:22px;color:var(--rust);font-size:14px;line-height:1.5}
+.auth-user{font-size:14px;font-weight:650;color:var(--jade);white-space:nowrap;display:inline-flex;align-items:center;gap:4px}
+.auth-user small{font-size:11px;background:var(--pale);color:var(--jade);border-radius:5px;padding:2px 5px}
+.logout-btn{font-size:14px;font-weight:600;color:var(--jade);border:1px solid var(--line);border-radius:8px;padding:5px 10px;white-space:nowrap;min-height:34px}
+.logout-btn:hover{background:var(--pale);border-color:var(--jade)}
+.admin-toolbar{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:14px;margin:20px 0 12px}
+.admin-toolbar label{display:flex;align-items:center;gap:9px;color:var(--muted);font-weight:600;flex-wrap:wrap}
+.admin-toolbar select{width:auto;min-width:170px;min-height:42px;padding:8px 10px}
+.admin-owner{display:inline-block;background:var(--pale);color:var(--jade);border-radius:6px;padding:2px 8px;font-size:13px;font-weight:650;white-space:nowrap}
+.admin-summary{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:18px 0}
+.admin-summary>div{border:1px solid var(--line);border-radius:10px;background:var(--paper);padding:13px;text-align:center}
+.admin-summary b{display:block;color:var(--jade);font-size:23px;line-height:1.25}
+.admin-summary small{display:block;margin-top:5px}
+.admin-note{margin:10px 0;color:var(--muted)}
+@media(max-width:1050px){.auth-user{font-size:13px}.logout-btn{padding:5px 8px}.utilities{gap:8px}}
+@media(max-width:740px){.login-shell{padding:18px 13px}.login-layout{grid-template-columns:1fr;border-radius:17px;width:min(100%,500px)}.login-intro{padding:22px 25px;gap:11px}.login-intro h1{font-size:25px}.login-art.hero{min-height:128px;height:128px;background-position:70% 56%}.login-card{padding:25px}.login-card h2{font-size:26px}.login-card .muted{margin-bottom:18px}.auth-user small{display:none}}
+@media(max-width:460px){.utilities{gap:4px}.utilities .iconbtn,.utilities .how{width:28px}.auth-user{font-size:12px}.logout-btn{font-size:12px;padding:5px 6px}.head .brand{font-size:19px;letter-spacing:1px;gap:4px}.head .brand svg{width:30px}.admin-summary{grid-template-columns:repeat(2,minmax(0,1fr))}.admin-toolbar select{min-width:136px}.admin-owner{font-size:12px}}
 </style>
 </head>
 <body>
@@ -99,12 +134,80 @@ function rich(s=''){
  }
  return html+(table?'</table></div>':'')
 }
-const key='moxi.school.v1', blank=()=>({night:false,learn:{},draft:{},records:[],last:null});
-let state=blank(),persistent=true,toastID,interval,ctx=null,screen='',session=null,reviewAll=true;
-try{state=Object.assign(blank(),JSON.parse(localStorage.getItem(key)||'{}'))}catch{persistent=false}
-function save(){
- try{localStorage.setItem(key,JSON.stringify(state))}catch{persistent=false;notice('瀏覽器未能儲存進度，請在離開前匯出作答。')}
+const legacyKey='moxi.school.v1', authKey='moxi.school.auth.session.v1';
+const users=Object.freeze(['fred','adeline','fiona','alvin','others']);
+const profileKey=user=>legacyKey+'.user.'+user;
+const blank=()=>({night:false,learn:{},draft:{},records:[],last:null});
+const taipeiDayFormatter=new Intl.DateTimeFormat('en-US',{timeZone:'Asia/Taipei',calendar:'gregory',numberingSystem:'latn',year:'numeric',month:'2-digit',day:'2-digit'});
+function dayPassword(now=new Date()){
+ const parts=Object.fromEntries(taipeiDayFormatter.formatToParts(now).map(p=>[p.type,p.value]));
+ return parts.year+parts.month+parts.day;
 }
+let activeUser=null,loginDay=null,adminUserFilter='all',adminViewed=null;
+let state=blank(),persistent=true,toastID,interval,ctx=null,screen='',session=null,reviewAll=true;
+function signedIn(){return users.includes(activeUser)&&loginDay===dayPassword()}
+function readProfile(user){
+ if(user!=='legacy'&&!users.includes(user))throw new Error('Invalid user');
+ const raw=localStorage.getItem(user==='legacy'?legacyKey:profileKey(user));
+ const data=raw?JSON.parse(raw):{};
+ if(!data||typeof data!=='object'||Array.isArray(data))throw new Error('Invalid profile data');
+ return Object.assign(blank(),data,{
+  learn:data.learn&&typeof data.learn==='object'&&!Array.isArray(data.learn)?data.learn:{},
+  draft:data.draft&&typeof data.draft==='object'&&!Array.isArray(data.draft)?data.draft:{},
+  records:Array.isArray(data.records)?data.records:[]
+ });
+}
+function save(){
+ if(!activeUser)return;
+ try{localStorage.setItem(profileKey(activeUser),JSON.stringify(state))}catch{persistent=false;notice('瀏覽器未能儲存進度，請在離開前匯出作答。')}
+}
+function loadActiveUser(){
+ persistent=true;
+ try{state=readProfile(activeUser)}catch{state=blank();persistent=false}
+ keepEarlierWork();
+}
+function setHash(path){
+ try{history.replaceState(null,'','#'+path)}catch{location.hash=path}
+}
+function showLogin(message=''){
+ screen='login';document.body.dataset.auth='locked';document.documentElement.dataset.theme='day';
+ $('#top').innerHTML='';document.title='登入｜墨習國文';
+ app.innerHTML='<section class="login-shell"><div class="login-layout"><div class="login-intro"><div class="brand">'+logo+'墨習國文</div><h1>高中國文學習<br>與學測模擬訓練</h1><div class="hero login-art" aria-hidden="true"></div></div><div class="login-card"><h2>登入學習室</h2><p class="muted">請選擇登入者並輸入密碼。</p><form id="loginForm" class="login-form" autocomplete="off"><div><label for="loginUser">登入者</label><select id="loginUser" name="user" required><option value="" disabled selected>請選擇登入者</option>'+users.map(u=>'<option value="'+u+'">'+u+(u==='fred'?'（管理者）':'')+'</option>').join('')+'</select></div><div><label for="loginPassword">密碼</label><input id="loginPassword" name="password" type="password" inputmode="numeric" autocomplete="off" maxlength="8" pattern="[0-9]{8}" placeholder="請輸入 8 位數密碼" required></div><p id="loginError" class="login-error" role="alert" aria-live="polite">'+esc(message)+'</p><button class="btn primary" type="submit">登入</button><p class="login-hint">學習紀錄儲存在目前瀏覽器中。</p></form></div></div></section>';
+ window.scrollTo(0,0);
+}
+function logout(message=''){
+ hold();close();ctx=null;record=null;adminViewed=null;currentDrill=null;chosenForm='A';reviewAll=true;adminUserFilter='all';
+ activeUser=null;loginDay=null;state=blank();persistent=true;
+ try{sessionStorage.removeItem(authKey)}catch{}
+ $('#toast').className='';setHash('login');showLogin(message);
+}
+function requireAuth(){
+ if(signedIn())return true;
+ if(activeUser)logout('日期已更新，請以今日密碼重新登入。');
+ return false;
+}
+function restoreLogin(){
+ try{
+  const data=JSON.parse(sessionStorage.getItem(authKey)||'null');
+  if(data&&users.includes(data.user)&&data.day===dayPassword()){
+   activeUser=data.user;loginDay=data.day;loadActiveUser();return;
+  }
+  sessionStorage.removeItem(authKey);
+ }catch{}
+}
+document.addEventListener('submit',e=>{
+ if(e.target.id!=='loginForm')return;
+ e.preventDefault();
+ const user=$('#loginUser').value,password=$('#loginPassword').value,day=dayPassword();
+ if(!users.includes(user)||password!==day){
+  $('#loginError').textContent='登入者或密碼不正確，請確認當天的日期密碼。';
+  $('#loginPassword').value='';$('#loginPassword').focus();return;
+ }
+ activeUser=user;loginDay=day;adminUserFilter='all';adminViewed=null;
+ try{sessionStorage.setItem(authKey,JSON.stringify({user,day}))}catch{}
+ loadActiveUser();document.body.dataset.auth='unlocked';setHash('home');route();
+ if(!persistent)notice('瀏覽器未能讀取或儲存進度，請確認瀏覽器設定。');
+});
 function notice(s){let t=$('#toast');t.textContent=s;t.className='show';clearTimeout(toastID);toastID=setTimeout(()=>t.className='',3200)}
 const date=t=>new Date(t).toLocaleString('zh-TW',{month:'numeric',day:'numeric',hour:'2-digit',minute:'2-digit',hour12:false});
 const scopeName=s=>s.startsWith('y')?grades[+s[1]-1]+'全學年':terms[+s[1]-1].title+'學期';
@@ -119,8 +222,8 @@ const nameOf=s=>({both:'全年級模擬考',r:'國綜模擬考',w:'國寫模擬�
 const stamp='<span class="chop" aria-hidden="true">研<br>習</span>';
 const bar=(v,max)=>'<div class="bar" aria-hidden="true"><i style="width:'+(100*v/max)+'%"></i></div>';
 function head(page){
- document.documentElement.dataset.theme=state.night?'night':'day';
- $('#top').innerHTML='<div class="frame head"><a class="brand" href="#home">'+logo+'墨習國文</a><nav>'+[['home','book','學習課程'],['exam','note','全年級模擬考'],['history','history','學習紀錄']].map(([id,icon,name])=>'<a '+(page===id?'aria-current="page"':'')+' href="#'+id+'">'+ic(icon,19)+name+'</a>').join('')+'</nav><div class="utilities">'+iconBtn('theme',state.night?'切換亮色模式':'切換深色模式',state.night?'sun':'moon')+'<i></i><button class="how" data-action="help" aria-label="使用說明">'+ic('help',19)+'<span>使用說明</span></button></div></div>'
+ document.body.dataset.auth='unlocked';document.documentElement.dataset.theme=state.night?'night':'day';
+ $('#top').innerHTML='<div class="frame head"><a class="brand" href="#home">'+logo+'墨習國文</a><nav>'+[['home','book','學習課程'],['exam','note','全年級模擬考'],['history','history','學習紀錄']].map(([id,icon,name])=>'<a '+(page===id?'aria-current="page"':'')+' href="#'+id+'">'+ic(icon,19)+name+'</a>').join('')+'</nav><div class="utilities">'+iconBtn('theme',state.night?'切換亮色模式':'切換深色模式',state.night?'sun':'moon')+'<i></i><button class="how" data-action="help" aria-label="使用說明">'+ic('help',19)+'<span>使用說明</span></button><span class="auth-user" aria-label="登入者 '+esc(activeUser)+'">'+esc(activeUser)+(activeUser==='fred'?'<small>管理者</small>':'')+'</span><button type="button" class="logout-btn" data-action="logout">登出</button></div></div>'
 }
 function mount(html,tab='home',name='高中國文學習室',scroll=true){
  screen=tab;head(tab);document.title=name+'｜墨習國文';app.innerHTML=html;
@@ -367,7 +470,7 @@ function swapGroup(k=null){
  lesson(s,i,k);focusBlock('#quick')
 }
 function help(){
- pop('使用說明','<div class="copy"><h3>課程與進度</h3><p>每堂課有 20 題單選練習，分成 4 組，每組 5 題。重新進入或按「換一組」會輪換題組，輪過四組後重新排序。也能點選指定組別。本版保留初答及最近作答，舊紀錄不補推初答。四組用完可重練。完成 20 題代表已練完，能力驗證請見學習紀錄。每個能力提供四篇換文材料，連續兩篇全對即可通過。</p><h3>階段測驗</h3><p>學期、學年各範圍都有一份獨立的 20 題新題卷，每題 5 分。學年卷上下學期各 10 題。卷內四組均含新材料。交卷後可檢討，題庫用完會標為複習卷。續答保留原卷。</p><h3>全年級模擬考</h3><p>提供 A 至 E 五套原創卷，單科與完整模考共用同一卷別。完整模考等兩節交卷再看解答。只有模考需要簡答或作文，請對照給分要點自評。</p><h3>題目來源</h3><p>題目依課程原創，參考大考中心 <a target="_blank" rel="noopener noreferrer" href="https://www.ceec.edu.tw/xcepaper/cont?sid=0P115655386884050217&amp;xsmsid=0J066588036013658199">114 學年度</a>、<a target="_blank" rel="noopener noreferrer" href="https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&amp;xsmsid=0J066588036013658199">115 學年度國綜試題特色</a>。可上網查閱<a target="_blank" rel="noopener noreferrer" href="https://www.ceec.edu.tw/xmfile?xsmsid=0J052424829869345634">歷年試題</a>。</p><p>作答只存在這個瀏覽器。換裝置、移動檔案或清除瀏覽資料，可能讀不到原有紀錄。</p></div>',button('close','我知道了'))
+ pop('使用說明','<div class="copy"><h3>課程與進度</h3><p>每堂課有 20 題單選練習，分成 4 組，每組 5 題。重新進入或按「換一組」會輪換題組，輪過四組後重新排序。也能點選指定組別。本版保留初答及最近作答，舊紀錄不補推初答。四組用完可重練。完成 20 題代表已練完，能力驗證請見學習紀錄。每個能力提供四篇換文材料，連續兩篇全對即可通過。</p><h3>階段測驗</h3><p>學期、學年各範圍都有一份獨立的 20 題新題卷，每題 5 分。學年卷上下學期各 10 題。卷內四組均含新材料。交卷後可檢討，題庫用完會標為複習卷。續答保留原卷。</p><h3>全年級模擬考</h3><p>提供 A 至 E 五套原創卷，單科與完整模考共用同一卷別。完整模考等兩節交卷再看解答。只有模考需要簡答或作文，請對照給分要點自評。</p><h3>題目來源</h3><p>題目依課程原創，參考大考中心 <a target="_blank" rel="noopener noreferrer" href="https://www.ceec.edu.tw/xcepaper/cont?sid=0P115655386884050217&amp;xsmsid=0J066588036013658199">114 學年度</a>、<a target="_blank" rel="noopener noreferrer" href="https://www.ceec.edu.tw/xcepaper/cont?sid=0Q105544558228048373&amp;xsmsid=0J066588036013658199">115 學年度國綜試題特色</a>。可上網查閱<a target="_blank" rel="noopener noreferrer" href="https://www.ceec.edu.tw/xmfile?xsmsid=0J052424829869345634">歷年試題</a>。</p><p>作答依登入者分開保存在這個瀏覽器；fred 可查看此瀏覽器中所有登入者的測驗結果。換裝置、移動檔案或清除瀏覽資料，可能讀不到原有紀錄。</p></div>',button('close','我知道了'))
 }
 
 // Keep earlier answers readable without routing old short-answer papers into new tests.
@@ -394,7 +497,6 @@ function earlierWork(){
  }
  return sections.length?title('舊版作答備存')+'<p class="muted">保留先前填寫的內容。新版課程依每課 20 題重新計算進度。</p>'+sections.join(''):''
 }
-keepEarlierWork();
 
 function scopeRow(s){
  const n=ids(s).filter(done).length,m=ids(s).length;
@@ -531,23 +633,23 @@ function stats(d){
  });
  return {sum:fmt(sum),max,pending,auto:fmt(auto),obj,details}
 }
-function scoreHeader(d){
+function scoreHeader(d,readOnly=false){
  let v=stats(d);
- return '<div class="scoretotal"><small>'+(v.pending?'目前累計':'練習成績')+'</small><strong>'+v.sum+' <small>/ '+v.max+' 分</small></strong></div><div class="breakdown">'+(d.mode==='both'?'<p>'+v.details.join('<br>')+'</p><small>國綜折半加國寫</small>':(v.obj?'<p>選擇題自動計分　'+v.auto+' / '+v.obj+' 分</p>':''))+'<p>'+(v.pending?'還有 '+v.pending+' 項待自評，請展開題目評分。':(mock(d.mode)?'練習分數含已填寫的自評，未作答以零分計。':'已完成計分，可展開各題查看解析。'))+'</p></div>'
+ return '<div class="scoretotal"><small>'+(v.pending?'目前累計':'練習成績')+'</small><strong>'+v.sum+' <small>/ '+v.max+' 分</small></strong></div><div class="breakdown">'+(d.mode==='both'?'<p>'+v.details.join('<br>')+'</p><small>國綜折半加國寫</small>':(v.obj?'<p>選擇題自動計分　'+v.auto+' / '+v.obj+' 分</p>':''))+'<p>'+(v.pending?'還有 '+v.pending+' 項待自評。'+(readOnly?'':'請展開題目評分。'):(mock(d.mode)?'練習分數含已填寫的自評，未作答以零分計。':'已完成計分，可展開各題查看解析。'))+'</p></div>'
 }
-function solution(d,p,s,isPart){
+function solution(d,p,s,isPart,readOnly=false){
  let id=s+p.id,a=d.ans[id]||'',v=points(p,a,d.scores[id]);
- return '<div class="solution">'+(isPart?'<h4>'+esc(p.prompt)+'</h4>':'')+(p.options.length?options(p,a,id,true,p.key):'')+'<div class="feedback '+(v!=null&&v<p.points?'amber':'')+'"><strong>你的作答</strong><p class="pre">'+esc(a.trim()||'未作答')+'</p><strong>'+(p.options.length?'正確答案':'參考作答')+'</strong>'+rich(p.key)+'<strong>'+(p.options.length?'解題說明':'給分要點')+'</strong>'+explain(p,a)+'</div>'+
- (!p.options.length&&a.trim()?((s==='w'&&p.points>10)?rich(BOOK.rubric):'')+rating(id,d.scores[id],p.points):'')+'</div>'
+ return '<div class="solution">'+(isPart?'<h4>'+esc(p.prompt)+'</h4>':'')+(p.options.length?options(p,a,id,true,p.key):'')+'<div class="feedback '+(v!=null&&v<p.points?'amber':'')+'"><strong>'+(readOnly?'登入者作答':'你的作答')+'</strong><p class="pre">'+esc(a.trim()||'未作答')+'</p><strong>'+(p.options.length?'正確答案':'參考作答')+'</strong>'+rich(p.key)+'<strong>'+(p.options.length?'解題說明':'給分要點')+'</strong>'+explain(p,a)+'</div>'+
+ (!p.options.length&&a.trim()?((s==='w'&&p.points>10)?rich(BOOK.rubric):'')+(readOnly?'<p class="muted">自評：'+(d.scores[id]??'待自評')+' / '+p.points+' 分</p>':rating(id,d.scores[id],p.points)):'')+'</div>'
 }
 function statusOf(d,q,s){
  let v=parts(q).map(p=>points(p,d.ans[s+p.id],d.scores[s+p.id]));
  if(v.includes(null))return ['待自評','pending'];
  let n=fmt(v.reduce((a,b)=>a+b,0));return [n+' / '+q.points+' 分',n===q.points?'good':'lost']
 }
-function review(d,q,s,open){
+function review(d,q,s,open,readOnly=false){
  const [v,kind]=statusOf(d,q,s),k=s+q.id;
- return '<details data-key="'+k+'" class="review panel" '+(open?'open':'')+'><summary><b>'+section(s)+' · 第 '+q.id+' 題</b><span>'+esc(q.topic||q.group)+'</span><em class="'+kind+'">'+v+'</em>'+ic('chevron',16)+'</summary><div class="solbody">'+reading(q)+'<h4>'+esc(q.prompt)+'</h4>'+(q.extra?rich(q.extra):'')+parts(q).map(p=>solution(d,p,s,!!q.parts)).join('')+'</div></details>'
+ return '<details data-key="'+k+'" class="review panel" '+(open?'open':'')+'><summary><b>'+section(s)+' · 第 '+q.id+' 題</b><span>'+esc(q.topic||q.group)+'</span><em class="'+kind+'">'+v+'</em>'+ic('chevron',16)+'</summary><div class="solbody">'+reading(q)+'<h4>'+esc(q.prompt)+'</h4>'+(q.extra?rich(q.extra):'')+parts(q).map(p=>solution(d,p,s,!!q.parts,readOnly)).join('')+'</div></details>'
 }
 let record;
 function result(d,scroll=true){
@@ -564,16 +666,48 @@ function exportText(){
   txt.push(section(s)+' 第 '+q.id+' 題',q.passage,q.prompt,q.extra||'');
   for(let p of parts(q)){let k=s+p.id;txt.push(q.parts?p.prompt:'',...p.options.map((v,i)=>letters[i]+'. '+v),'我的作答　'+(d.ans[k]||'未作答'),'得分　'+(points(p,d.ans[k],d.scores[k])??'待自評')+' / '+p.points,'參考答案　'+p.key,'解析　'+p.why,'')}
  }
- let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+txt.join('\r\n')],{type:'text/plain;charset=utf-8'}));a.download='墨習國文_'+nameOf(d.mode)+'_'+d.id+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+txt.join('\r\n')],{type:'text/plain;charset=utf-8'}));a.download='墨習國文_'+activeUser+'_'+nameOf(d.mode)+'_'+d.id+'.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
 }
 function historyPage(){
  const drafts=Object.values(state.draft);
- let html='<h1>學習紀錄</h1><p class="muted">紀錄保存在目前瀏覽器中。</p><div class="panel pad"><div class="label"><b>課程進度</b><span>'+totalDone()+' / 24 堂課</span></div>'+bar(totalDone(),24)+'<p class="protip">已練習 '+practiced()+' / 480 題　·　最近作答答對 '+seq(24).reduce((a,i)=>a+hits(i),0)+' 題</p><div class="chips">'+grades.map((g,i)=>'<a href="#course/y'+(i+1)+'">'+g+'　'+ids('y'+(i+1)).filter(done).length+' / 8</a>').join('')+'</div>';
+ let html='<h1>學習紀錄</h1><p class="muted">登入者：'+esc(activeUser)+' · 僅顯示自己的作答及測驗紀錄。</p>'+(activeUser==='fred'?'<div class="actions"><a class="btn outline" href="#admin">'+ic('stats',18)+'管理者：所有人的測驗結果</a></div>':'')+'<div class="panel pad"><div class="label"><b>課程進度</b><span>'+totalDone()+' / 24 堂課</span></div>'+bar(totalDone(),24)+'<p class="protip">已練習 '+practiced()+' / 480 題　·　最近作答答對 '+seq(24).reduce((a,i)=>a+hits(i),0)+' 題</p><div class="chips">'+grades.map((g,i)=>'<a href="#course/y'+(i+1)+'">'+g+'　'+ids('y'+(i+1)).filter(done).length+' / 8</a>').join('')+'</div>';
  if(drafts.length)html+=title('待完成測驗')+'<div class="panel listing">'+drafts.map(d=>'<a class="entry" href="#take/'+d.mode+'">'+ic('clock')+'<div><b>'+nameOf(d.mode)+' · '+label(d)+'</b><span>'+section(d.stage)+' · '+count(d)+' / '+questions(d).length+' 題</span></div><small>繼續作答</small>'+ic('chevron',15)+'</a>').join('')+'</div>';
  html+=drillPanel();html+=title('歷次成績')+'<div class="panel listing">'+(state.records.map(d=>{
   let v=stats(d);return '<a class="entry" href="#result/'+d.id+'">'+ic('exam')+'<div><b>'+nameOf(d.mode)+' · '+label(d)+'</b><span>'+date(d.id)+(v.pending?' · 待自評 '+v.pending+' 項':'')+'</span></div><small>'+v.sum+' / '+v.max+' 分</small>'+ic('chevron',15)+'</a>'
  }).join('')||'<div class="pad mid"><p>完成第一次測驗後，就能在這裡查看成績和解析。</p><a class="btn outline" href="#home">選擇課程</a></div>')+'</div>';
  mount(wrap(html+earlierWork(),'narrow history'),'history','學習紀錄')
+}
+const ownerLabel=user=>user==='legacy'?'舊版未歸屬':user;
+function recordsByOwner(owner){
+ if(activeUser!=='fred'||(!users.includes(owner)&&owner!=='legacy'))return [];
+ try{return owner===activeUser?state.records:readProfile(owner).records}catch{return []}
+}
+function adminPage(){
+ if(activeUser!=='fred'){nav('history');return}
+ const owners=[...users];if(recordsByOwner('legacy').length)owners.push('legacy');
+ if(adminUserFilter!=='all'&&!owners.includes(adminUserFilter))adminUserFilter='all';
+ const groups=owners.map(owner=>({owner,records:recordsByOwner(owner)}));
+ const rows=groups.flatMap(g=>g.records.map(d=>({owner:g.owner,d})))
+    .filter(r=>r.d&&r.d.id!=null&&(adminUserFilter==='all'||r.owner===adminUserFilter))
+    .sort((a,b)=>Number(b.d.id)-Number(a.d.id));
+ const summary='<div class="admin-summary">'+groups.map(g=>'<div><b>'+g.records.length+'</b><small>'+esc(ownerLabel(g.owner))+' · 測驗</small></div>').join('')+'</div>';
+ const options='<option value="all" '+(adminUserFilter==='all'?'selected':'')+'>所有登入者</option>'+owners.map(u=>'<option value="'+u+'" '+(adminUserFilter===u?'selected':'')+'>'+esc(ownerLabel(u))+'</option>').join('');
+ const list=rows.map(({owner,d})=>{
+  try{const v=stats(d);return '<a class="entry" href="#admin-result/'+owner+'/'+encodeURIComponent(String(d.id))+'">'+ic('exam')+'<div><span class="admin-owner">'+esc(ownerLabel(owner))+'</span><b>'+esc(nameOf(d.mode))+' · '+esc(label(d))+'</b><span>'+esc(date(d.id))+(v.pending?' · 待自評 '+v.pending+' 項':'')+'</span></div><small>'+v.sum+' / '+v.max+' 分</small>'+ic('chevron',15)+'</a>'}
+  catch{return '<div class="entry"><div><span class="admin-owner">'+esc(ownerLabel(owner))+'</span><b>舊版測驗紀錄</b><span>此紀錄無法以目前版本解析。</span></div></div>'}
+ }).join('');
+ mount(wrap(crumbs([['history','學習紀錄'],['','所有登入者']])+'<h1>所有人的測驗結果</h1><p class="muted">fred 管理者檢視 · 目前瀏覽器的已完成測驗（唯讀）。</p>'+summary+'<div class="admin-toolbar"><label for="adminUserFilter">篩選登入者<select id="adminUserFilter">'+options+'</select></label><b>'+rows.length+' 筆測驗</b></div><div class="panel listing">'+(list||'<div class="pad mid"><p>這個範圍目前尚無已完成測驗。</p></div>')+'</div>'+ (owners.includes('legacy')?'<p class="admin-note">舊版未歸屬為加入登入功能前的紀錄，原始資料完整保留，未併入任何個人帳號。</p>':''),'narrow history'),'history','所有人的測驗結果');
+}
+function adminResult(owner,id,scroll=true){
+ if(activeUser!=='fred'){nav('history');return}
+ const d=recordsByOwner(owner).find(r=>r&&String(r.id)===id);
+ if(!d){adminPage();return}
+ adminViewed={owner,id};
+ try{
+  const list=stages(d).flatMap(st=>paper(d,st).map(q=>[q,st])).filter(([q,st])=>reviewAll||statusOf(d,q,st)[1]!=='good');
+  const reviews=list.map(([q,st],i)=>review(d,q,st,i===0,true)).join('')||'<div class="panel pad">目前沒有失分或待自評的題目。</div>';
+  mount(wrap(crumbs([['history','學習紀錄'],['admin','所有登入者'],['',ownerLabel(owner)]])+'<span class="admin-owner">'+esc(ownerLabel(owner))+' · 唯讀</span><h1>'+esc(nameOf(d.mode))+' · '+esc(label(d))+'</h1><p class="muted">'+esc(date(d.id))+'</p><div class="panel scores">'+scoreHeader(d,true)+'</div>'+title('答案與解析',button('admin-review-filter',reviewAll?'只看失分與待自評':'檢視全部','sub','list'))+reviews,'readingwidth history'),'history','管理者答案與解析',scroll);
+ }catch{mount(wrap(crumbs([['history','學習紀錄'],['admin','所有登入者'],['',ownerLabel(owner)]])+'<div class="panel pad"><h1>無法解析此筆紀錄</h1><p>原始資料仍保留。</p><a class="btn outline" href="#admin">返回所有紀錄</a></div>','narrow'),'history','管理者答案與解析')}
 }
 function pick(id,ch){
  if(id==='quick'){
@@ -589,12 +723,15 @@ function pick(id,ch){
  save()
 }
 document.addEventListener('input',e=>{
+ if(!requireAuth())return;
  let el=e.target,id=el.dataset.id;if(!id)return;
  let val=el.value,n=[...val.replace(/\s/g,'')].length,max=+el.dataset.limit;
  let counter=el.nextElementSibling;counter.textContent=n+(max?' / '+max:'')+' 字';counter.classList.toggle('over',!!max&&n>max);
  if(session){session.ans[id]=val;updateSheet()}save()
 });
 document.addEventListener('change',e=>{
+ if(!requireAuth())return;
+ if(e.target.id==='adminUserFilter'&&activeUser==='fred'){adminUserFilter=e.target.value;adminPage();return}
  let el=e.target,id=el.dataset.score;if(!id||el.value==='')return;
  if(record){
   let d=record;d.scores[id]=+el.value;
@@ -610,9 +747,11 @@ document.addEventListener('change',e=>{
 });
 function focusBlock(sel){$(sel)?.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'})}
 document.addEventListener('click',e=>{
- let el=e.target.closest('[data-action]');if(!el||el.disabled)return;
+ let el=e.target.closest('[data-action]');if(!el||el.disabled||!requireAuth())return;
  let [a,x,y]=el.dataset.action.split(':'),d=session;
  switch(a){
+  case 'logout':logout();break;
+  case 'admin-review-filter':if(activeUser==='fred'&&adminViewed){reviewAll=!reviewAll;adminResult(adminViewed.owner,adminViewed.id,false)}break;
   case 'theme':state.night=!state.night;save();head(screen);break;
   case 'help':help();break;
   case 'close':close();break;
@@ -647,11 +786,14 @@ document.addEventListener('click',e=>{
  }
 });
 function route(){
+ if(!requireAuth()){if(!activeUser&&screen!=='login'){setHash('login');showLogin()}return}
  if(location.hash!=='#history')$('#toast').className='';
- hold();close();ctx=null;record=null;reviewAll=true;
+ hold();close();ctx=null;record=null;adminViewed=null;reviewAll=true;
  const [path,x,y]=location.hash.slice(1).split('/'),valid=/^(t[1-6]|y[1-3])$/.test(x);
  if(path==='exam')exam();
  else if(path==='history')historyPage();
+ else if(path==='admin'&&activeUser==='fred')adminPage();
+ else if(path==='admin-result'&&activeUser==='fred')adminResult(x,decodeURIComponent(y||''));
  else if(path==='course'&&valid)course(x);
  else if(path==='lesson'&&valid&&ids(x).includes(+y))lesson(x,+y);
  else if(path==='take'&&(valid||mock(x))&&state.draft[x])take(x);
@@ -661,6 +803,9 @@ function route(){
 window.addEventListener('hashchange',route);
 window.addEventListener('pagehide',hold);
 window.addEventListener('pageshow',e=>{if(e.persisted)route()});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&activeUser&&!signedIn())requireAuth()});
+setInterval(()=>{if(activeUser&&!signedIn())requireAuth()},30000);
+restoreLogin();
 route();
 </script>
 </body></html>
